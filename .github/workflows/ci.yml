@@ -65,3 +65,4 @@ jobs:
       - run: npm install --no-save playwright@1.56.1
       - run: node scripts/browser-check.mjs
       - run: node scripts/examples-check.mjs
+      - run: node scripts/tv-check.mjs

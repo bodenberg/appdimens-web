@@ -58,7 +58,7 @@ npm run check
 |---|---|
 | `check (22)`, `check (24)` | `npm ci && npm run check` |
 | `dist-compat (18)`, `dist-compat (20)` | `verify-dist` no pacote compilado por `check (22)` |
-| `browser` | `browser-check.mjs` e `examples-check.mjs` no Chromium |
+| `browser` | `browser-check.mjs`, `examples-check.mjs` e `tv-check.mjs` (motores de smart TV) no Chromium |
 
 ## Adicionando uma estratégia
 

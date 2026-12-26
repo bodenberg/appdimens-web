@@ -3,6 +3,7 @@ import {
   configure,
   createDimenScope,
   cssDeclarations,
+  detectUiModeType,
   DimenMetrics,
   flush,
   getMetrics,
@@ -163,6 +164,28 @@ describe('scoped snapshots', () => {
     expect(el.style.getPropertyValue('--sdp')).toBe('');
     el.remove();
   });
+});
+
+describe('UI mode from the user agent', () => {
+  const modeFor = (ua: string): UiModeType => {
+    const spy = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua);
+    try {
+      return detectUiModeType({ width: 1920, height: 1080 });
+    } finally {
+      spy.mockRestore();
+    }
+  };
+
+  it.each([
+    'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/53.0.2785.34 Safari/537.36 WebAppManager',
+    'Mozilla/5.0 (SMART-TV; LINUX; Tizen 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/5.0 TV Safari/537.36',
+    'Mozilla/5.0 (Linux; Android 9; AFTMM Build/PS7233; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/70.0.3538.110 Mobile Safari/537.36',
+  ])('television: %s', (ua) => expect(modeFor(ua)).toBe(UiModeType.TELEVISION));
+
+  it.each([
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Draftly/1.0.0 Chrome/140.0.0.0 Electron/38.0.0 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) minecraft-tools/2.1.0 Chrome/140.0.0.0 Electron/38.0.0 Safari/537.36',
+  ])('desktop apps whose name contains "aft" are not TVs: %s', (ua) => expect(modeFor(ua)).toBe(UiModeType.NORMAL));
 });
 
 describe('server / non-DOM safety', () => {

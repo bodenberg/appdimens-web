@@ -42,7 +42,9 @@ function syncRootAttributes(m: DimenMetrics): void {
   if (root.getAttribute('data-ad-mode') !== mode) root.setAttribute('data-ad-mode', mode);
   const orientation = m.isLandscape ? 'landscape' : 'portrait';
   if (root.getAttribute('data-ad-orientation') !== orientation) root.setAttribute('data-ad-orientation', orientation);
-  root.toggleAttribute('data-ad-multi-window', m.isInMultiWindowMode);
+  // Not `toggleAttribute`: Chromium 69+, and TVs run older engines.
+  if (!m.isInMultiWindowMode) root.removeAttribute('data-ad-multi-window');
+  else if (!root.hasAttribute('data-ad-multi-window')) root.setAttribute('data-ad-multi-window', '');
 }
 
 function visit(el: Element): void {
@@ -112,7 +114,7 @@ function scan(root: ParentNode): void {
   }
   const styles = root.querySelectorAll('style[data-webdimens]');
   for (let i = 0; i < styles.length; i++) compileStyle(styles[i]!);
-  const nodes = root.querySelectorAll('[class*=":"],[data-dimen]');
+  const nodes = root.querySelectorAll('[class*=":"],[class*="ad-"],[data-dimen]');
   for (let i = 0; i < nodes.length; i++) visit(nodes[i]!);
 }
 

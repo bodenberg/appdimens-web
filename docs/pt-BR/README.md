@@ -24,6 +24,7 @@ Estas páginas cobrem todos os recursos, com exemplos executáveis.
 | As 12 estratégias de escala, fórmulas e tabela comparativa | [Estratégias](./strategies.md) |
 | Sua **própria** estratégia de escala: config / JSON compartilhado com todas as plataformas AppDimens, regras por dispositivo e tela, presets | [Estratégias personalizadas](./custom.md) · [guias](./custom/README.md) |
 | React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Angular, CDN | [Frameworks](./frameworks.md) |
+| TVs Samsung e LG, Fire OS, Electron, Tauri, WordPress, Wix e outros ambientes | [Plataformas](./platforms.md) |
 | Renderização no servidor e primeiro paint | [SSR](./ssr.md) |
 | Opções do `install()`, eventos, snapshots, modo de UI, escopos por elemento | [Runtime](./runtime.md) |
 | Ajuste automático de texto e caixas | [Resize](./resize.md) |

@@ -24,6 +24,7 @@ every feature with runnable examples.
 | The 12 scaling strategies, formulas and a comparison table | [Strategies](./strategies.md) |
 | Your **own** scaling strategy: DSL / JSON shared with every AppDimens platform, rules per device and screen, presets | [Custom strategies](./custom.md) · [guides](./custom/README.md) |
 | React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Angular, CDN | [Frameworks](./frameworks.md) |
+| Samsung and LG TVs, Fire OS, Electron, Tauri, WordPress, Wix and other hosts | [Platforms](./platforms.md) |
 | Server rendering and first paint | [SSR](./ssr.md) |
 | `install()` options, events, snapshots, UI mode, element scopes | [Runtime](./runtime.md) |
 | Auto-fit text and boxes | [Resize](./resize.md) |

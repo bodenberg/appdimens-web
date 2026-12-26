@@ -25,7 +25,7 @@ npm install webdimens
 ```
 
 ```html
-<!-- CDN: tudo em window.WebDimens, variáveis CSS instaladas no load (≈15 KB gzip) -->
+<!-- CDN: tudo em window.WebDimens, variáveis CSS instaladas no load (≈26 KB gzip) -->
 <script src="https://cdn.jsdelivr.net/npm/webdimens@3/dist/webdimens.global.js"></script>
 ```
 
