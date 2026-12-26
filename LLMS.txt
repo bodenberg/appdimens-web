@@ -6,6 +6,7 @@
 > modifier classes (ad-a, ad-i, ad-power), resize, physical units, React/Vue/Svelte/Angular bindings.
 
 - [Documentation index](docs/README.md): every topic with runnable examples (pt-BR: docs/pt-BR/README.md)
+- [Platforms](docs/platforms.md): Tizen and webOS TVs, Fire OS / Vega OS, Electron, Tauri, WordPress, Wix, other builders and frameworks (pt-BR: docs/pt-BR/platforms.md)
 - [README](README.md): install, the five usage forms, strategies, runtime, performance
 - [Examples](examples/README.md): runnable demo pages
 - [README (pt-BR)](README.pt-BR.md)

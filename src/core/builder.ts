@@ -12,6 +12,7 @@
  * per snapshot version, so reading `.sdp` in a render loop costs a version compare.
  */
 import { KIND_DP, KIND_SP, resolve, type Bound, type Kind } from './api';
+import { valuesOf } from './compat';
 import { DpQualifier, Inverter, Orientation, UiModeType } from './enums';
 import { S, sync } from './runtime';
 import { readScreenDp } from './strategy';
@@ -38,9 +39,9 @@ export interface ScreenRule {
   inverter?: Inverter;
 }
 
-const UI_MODES = new Set<string>(Object.values(UiModeType));
-const QUALIFIERS = new Set<string>(Object.values(DpQualifier));
-const ORIENTATIONS = new Set<string>(Object.values(Orientation));
+const UI_MODES = new Set<string>(valuesOf(UiModeType));
+const QUALIFIERS = new Set<string>(valuesOf(DpQualifier));
+const ORIENTATIONS = new Set<string>(valuesOf(Orientation));
 
 type Opt<T> = T | null | undefined;
 

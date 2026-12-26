@@ -58,7 +58,8 @@ export function buildNamespace(def: StrategyDef): Record<string, unknown> {
     ['Qualifier', qualifierFn],
     ['Screen', screenFn],
   ];
-  for (const [axis, q] of Object.entries(AXES)) {
+  for (const axis of Object.keys(AXES) as (keyof typeof AXES)[]) {
+    const q = AXES[axis]!;
     for (const [kind, k] of [['dp', KIND_DP], ['sp', KIND_SP]] as const) {
       for (const [name, factory] of facilitators) {
         ns[`${P}${axis}${kind}${name}`] = factory(b, q, k, false);

@@ -21,6 +21,7 @@
  * Every defined strategy publishes `--cdp-<id>` (layout factor, px) and `--csp-<id>`
  * (text factor × effective font scale, px); the default strategy also publishes `--cdp` / `--csp`.
  */
+import { valuesOf } from '../core/compat';
 import { UiModeType } from '../core/enums';
 import type { DimenMetrics } from '../core/metrics';
 import { getMetrics, S, subscribe, sync } from '../core/runtime';
@@ -118,7 +119,7 @@ const cssIdent = (id: string): string =>
 function hash(text: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
-  return (h >>> 0).toString(16).padStart(8, '0');
+  return `0000000${(h >>> 0).toString(16)}`.slice(-8);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -270,7 +271,7 @@ export const CustomPresets = Object.freeze({
 });
 
 const builtInById = new Map<string, ScalingStrategy>(
-  [...Object.values(BuiltInStrategies), ...Object.values(CustomPresets)].map((s) => [s.id.toLowerCase(), s]),
+  [...valuesOf(BuiltInStrategies), ...valuesOf(CustomPresets)].map((s) => [s.id.toLowerCase(), s]),
 );
 
 /** Registers (or replaces) a strategy instance under its id. */

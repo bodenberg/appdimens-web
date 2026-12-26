@@ -3,6 +3,7 @@ import {
   flush,
   flushDeclarative,
   install,
+  registeredStrategies,
   setMetrics,
   uninstall,
   UiModeType,
@@ -48,6 +49,14 @@ afterEach(() => {
 });
 
 describe('declarative runtime: classes and data-dimen already in the document', () => {
+  it('registers the strategy of a modifier class that stands alone on its element', () => {
+    document.body.innerHTML = '<section class="ad-perimeter"><p class="p:16sdp">a</p></section>';
+    pin();
+    install();
+    expect(sheet()).toContain('.ad-perimeter');
+    expect(registeredStrategies().map((s) => s.id)).toContain('perimeter');
+  });
+
   it('compiles dimension classes and data-dimen attributes present at install()', () => {
     document.body.innerHTML = `
       <div class="p:16sdp">a</div>

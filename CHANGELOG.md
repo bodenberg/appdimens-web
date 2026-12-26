@@ -2,6 +2,14 @@
 
 ## Latest — in production (`main`)
 
+- **Fix: the CDN bundles load on older smart TVs.** They failed before running on LG webOS TV 4 and 5 (Chromium 53 and 68) and on
+  Samsung Tizen 4 and 5.0 (Chromium 56 and 63): the file had ES2018 syntax and called `flatMap`, `toggleAttribute` and other newer
+  built-ins. They are now ES2015 and need only what Chromium 53 has. `scripts/tv-check.mjs` guards it in CI.
+- **Fix:** a modifier class alone on its element (`<section class="ad-power">`) already in the page when the runtime starts now
+  registers its strategy. It was skipped unless the same element also had a dimension class.
+- **Fix:** an Electron app whose name contains "aft" plus a letter ("Draftly") is no longer detected as a Fire TV.
+- **Docs:** new [Platforms](docs/platforms.md) guide: Tizen, webOS, Fire OS and Vega OS, Electron, Tauri, WordPress, Wix, other site
+  builders and frameworks.
 - **New entry `webdimens/custom`: custom scaling strategies.** Port of the Android module `appdimens-dynamic-custom`.
   - **Config format:** the same as every AppDimens platform (`custom-strategy.schema.json`). It covers reference frame, axis, curves (linear, power, logarithmic, interpolated, constant, breakpoints, free-form text `expression`, function), a per-value text `formula`, factor and value bounds, aspect ratio, font-scale policy, and rules per device class / screen range / orientation / multi-window.
   - **Simplest form — write the math:** typed one-liners whose scope has the same names as the text language, so the editor autocompletes them (`ScreenScope` / `FormulaScope`: `base sw width height ratio aspectRatio`, boolean flags `tablet tv landscape…`, `pow clamp min max lerp…`): `customScaleStrategy(({ width, clamp }) => clamp(width / 360, 0.85, 1.8))` (factor, once per window, auto id `scale#<n>`) and `scalingFormula(({ base, sw, pow }) => base * pow(sw / 360, 0.8))` (final value, auto id `formula#<n>`). As text for JSON / remote config: `scalingFormula('…')` (shared per text; `{ id }` registers it) and `cdp(16, 'base * …')` (any string strategy that is not an id is a formula). Formulas shaped `base * (…)` are screen-only: one multiply per value and a CSS variable for `css()`, bit-identical to evaluating them per value.

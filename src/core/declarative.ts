@@ -55,7 +55,7 @@ export const MODE_CONDITIONS: Readonly<Record<string, UiModeType>> = Object.free
 
 /** Value written to `<html data-ad-mode>` for each UI mode (first matching condition name). */
 export function modeAttribute(mode: UiModeType): string {
-  for (const [name, m] of Object.entries(MODE_CONDITIONS)) if (m === mode) return name;
+  for (const name of Object.keys(MODE_CONDITIONS)) if (MODE_CONDITIONS[name] === mode) return name;
   return 'normal';
 }
 
@@ -263,7 +263,7 @@ export function dimenClassesToCss(classNames: Iterable<string>, attributeValues:
 /** Token families without flags: `sdp`, `sdpPh`, …, `ssp`, `sem`, … */
 const FAMILIES: readonly string[] = [
   ...VARIANTS.map((v) => `${v.axis}dp${v.token}`),
-  ...VARIANTS.filter((v) => v.token === '').flatMap((v) => [`${v.axis}sp`, `${v.axis}em`]),
+  ...VARIANTS.filter((v) => v.token === '').reduce<string[]>((out, v) => out.concat(`${v.axis}sp`, `${v.axis}em`), []),
 ];
 
 /** CSS for the flag modifier classes (`.ad-a`, `.ad-i`, `.ad-ia`) and the given strategy classes. */

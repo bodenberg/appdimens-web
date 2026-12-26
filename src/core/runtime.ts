@@ -321,7 +321,9 @@ function fontScale(): number {
   return fs;
 }
 
-const TV = /SmartTV|SMART-TV|Tizen.+TV|Web0S|WebOS|HbbTV|AppleTV|GoogleTV|Android TV|BRAVIA|NetCast|Roku|CrKey|AFT[A-Z]/i;
+const TV = /SmartTV|SMART-TV|Tizen.+TV|Web0S|WebOS|HbbTV|AppleTV|GoogleTV|Android TV|BRAVIA|NetCast|Roku|CrKey/i;
+/** Fire TV model code (`AFTMM`, `AFTKA`…): whole word and upper case, or names like "Draftly" would match. */
+const FIRE_TV = /\bAFT[A-Z0-9]/;
 const VR = /OculusBrowser|PicoBrowser|Quest \d|Mobile VR/i;
 const WATCH = /\bWatch\b|Wear ?OS/i;
 const CAR = /Android Automotive|\bAAOS\b/i;
@@ -336,7 +338,7 @@ function uiMode(size: { width: number; height: number }): UiModeType {
 export function detectUiModeType(size: { width: number; height: number }): UiModeType {
   if (typeof navigator === 'undefined') return UiModeType.NORMAL;
   const ua = navigator.userAgent || '';
-  if (TV.test(ua)) return UiModeType.TELEVISION;
+  if (TV.test(ua) || FIRE_TV.test(ua)) return UiModeType.TELEVISION;
   if (VR.test(ua)) return UiModeType.VR_HEADSET;
   if (WATCH.test(ua)) return UiModeType.WATCH;
   if (CAR.test(ua)) return UiModeType.CAR;

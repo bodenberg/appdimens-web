@@ -62,7 +62,7 @@ strategy list, and fails if two strategies would produce the same name.
 |---|---|
 | `check (22)`, `check (24)` | `npm ci && npm run check` |
 | `dist-compat (18)`, `dist-compat (20)` | `verify-dist` on the package built by `check (22)` |
-| `browser` | `browser-check.mjs` and `examples-check.mjs` in Chromium |
+| `browser` | `browser-check.mjs`, `examples-check.mjs` and `tv-check.mjs` (smart-TV engines) in Chromium |
 
 ## Adding a strategy
 
