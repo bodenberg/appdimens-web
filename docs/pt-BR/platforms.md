@@ -101,6 +101,13 @@ Com um bundler, chame `install()` uma vez na entrada do renderer. Três pontos i
 
 ## WordPress
 
+Há duas formas, com os mesmos nomes de classes e variáveis:
+
+- **Só CSS, sem script:** o plugin do [appdimens-php](https://github.com/bodenberg/appdimens-php) (pasta `wordpress/`), para
+  WordPress 6.9 ou mais novo. O mesmo repositório atende Laravel e Symfony.
+- **webdimens, abaixo:** acrescenta as variantes de proporção da tela e de multi-janela, o tamanho de fonte do navegador, as curvas
+  exatas e os modos de aparelho automáticos, como `@tv`. Se a página carregar os dois, valem os valores do webdimens.
+
 Enfileire o bundle em um plugin pequeno ou no `functions.php` do tema. Copie o arquivo para o plugin, para o site não depender de
 uma CDN:
 

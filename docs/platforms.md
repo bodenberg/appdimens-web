@@ -101,6 +101,13 @@ With a bundler, call `install()` once in the renderer entry. Three things to kno
 
 ## WordPress
 
+Two ways, with the same class and variable names:
+
+- **CSS only, no script:** the plugin in [appdimens-php](https://github.com/bodenberg/appdimens-php) (folder `wordpress/`), for
+  WordPress 6.9 and later. The same repository covers Laravel and Symfony.
+- **webdimens, below:** adds the aspect-ratio and multi-window variants, the browser font size, exact curves and automatic device
+  modes such as `@tv`. If a page loads both, the webdimens values win.
+
 Enqueue the bundle from a small plugin or the theme's `functions.php`. Copy the file into the plugin so the site does not depend
 on a CDN:
 
