@@ -70,8 +70,7 @@ npm run check
 ## Publicando uma versão
 
 1. Atualize `version` em `package.json` e `VERSION` em `src/core/constants.ts` (o verify-dist falha se forem diferentes), e o `CHANGELOG.md`.
-2. `npm run check`, depois `npm publish --access public` (`prepublishOnly` executa a verificação novamente).
-3. O npm pode primeiro criar um placeholder `0.0.0-stage` para um pacote novo (publicação em etapas); a versão real aparece em segundos. Se a sua conta exigir, aprove a versão em etapas com `npm stage approve <id>` (2FA).
-4. Crie a tag da versão: `git tag v<version> && git push --tags`.
+2. Faça o merge na `main` com o CI verde e crie a tag nesse commit: `git tag v<version> && git push origin v<version>`.
+3. O `.github/workflows/release.yml` confere o pacote, publica no npm e cria a release no GitHub. O npm confia nesse workflow, então não há token; as primeiras linhas dele dizem o que preencher no npmjs.com.
 
 Próximo: [Voltar ao índice](./README.md)
