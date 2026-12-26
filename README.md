@@ -8,7 +8,7 @@ builders, 12 scaling strategies, resize and physical units.
 
 > **Languages:** English · [Português (BR)](README.pt-BR.md)
 >
-> **Full documentation:** [docs/](docs/README.md) — concepts, declarative units, CSS/PostCSS, JavaScript, strategies, frameworks, SSR, runtime, resize, units, recipes, API reference · **Runnable demos:** [examples/](examples/README.md)
+> **Full documentation:** [docs/](docs/README.md) — concepts, declarative units, CSS/PostCSS, JavaScript, strategies, frameworks, SSR, runtime, resize, units, recipes, API reference · **Complete example app:** [examples/app](examples/app/index.html) · **All demos:** [examples/](examples/README.md)
 
 - **Fast.** Factors are precomputed once per viewport change; each call is one branch and one multiply (~9 ns, ~100 M ops/s in Node).
 - **Write units, not px.** `class="p:16sdp fs@tv:28ssp"`, `data-dimen="padding: 8sdp 16sdp"`, `padding: 16sdp` in CSS (PostCSS), `dimen('14ssp')` in JS. Conditions use Android qualifiers (`@landscape`, `@sw600`, `@tv`), and modifier classes (`ad-a`, `ad-i`, `ad-power`) set flags or the strategy for a whole subtree.

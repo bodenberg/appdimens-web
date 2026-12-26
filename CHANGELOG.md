@@ -8,6 +8,7 @@
 - **Fix:** a modifier class alone on its element (`<section class="ad-power">`) already in the page when the runtime starts now
   registers its strategy. It was skipped unless the same element also had a dimension class.
 - **Fix:** an Electron app whose name contains "aft" plus a letter ("Draftly") is no longer detected as a Fire TV.
+- **Examples:** a complete example app in [examples/app](examples/app/index.html), checked in a real browser in CI.
 - **Docs:** new [Platforms](docs/platforms.md) guide: Tizen, webOS, Fire OS and Vega OS, Electron, Tauri, WordPress, Wix, other site
   builders and frameworks.
 - **New entry `webdimens/custom`: custom scaling strategies.** Port of the Android module `appdimens-dynamic-custom`.

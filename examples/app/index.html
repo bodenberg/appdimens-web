@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>webdimens — complete example app</title>
+  <link rel="stylesheet" href="./app.css" />
+  <script src="../../dist/webdimens.global.js"></script>
+</head>
+<body>
+  <div class="lab">
+    <aside class="bench" aria-label="Screen">
+      <h1>webdimens lab</h1>
+      <p class="lead">Pick a screen and a strategy. The app in the frame and every value on this page follow.</p>
+
+      <div class="field">
+        <label for="device">Screen</label>
+        <div class="pair">
+          <select id="device"></select>
+          <button type="button" id="rotate">Rotate</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="strategy">Strategy</label>
+        <select id="strategy"></select>
+      </div>
+      <div class="field">
+        <label for="font">Font scale <output id="font-out" for="font"></output></label>
+        <input id="font" type="range" min="0.85" max="2" step="0.05" value="1" />
+      </div>
+      <label class="check"><input id="split" type="checkbox" /> Split window (the <code>i</code> variants stop scaling)</label>
+
+      <figure>
+        <div class="frame" id="frame"><iframe id="screen" title="Night trains, the app in the chosen screen"></iframe></div>
+        <figcaption id="metrics"></figcaption>
+      </figure>
+    </aside>
+
+    <main>
+      <section id="sec-strategies" aria-labelledby="h-strategies">
+        <h2 id="h-strategies">The 12 strategies</h2>
+        <p>The same design value through every strategy, on the chosen screen.</p>
+        <div class="controls">
+          <label>Value <input id="value" type="number" min="1" max="400" step="1" value="16" /></label>
+          <label>Axis
+            <select id="axis"><option value="s">smallest side</option><option value="h">height</option><option value="w">width</option></select>
+          </label>
+          <label>Kind
+            <select id="kind"><option value="dp">dp — layout</option><option value="sp">sp — text, follows the font scale</option><option value="em">em — text, ignores the font scale</option></select>
+          </label>
+          <label class="check"><input id="flag-a" type="checkbox" /> <code>a</code> aspect ratio</label>
+          <label class="check"><input id="flag-i" type="checkbox" /> <code>i</code> ignore split window</label>
+          <label class="check"><input id="flag-px" type="checkbox" /> <code>Px</code> device pixels</label>
+        </div>
+        <ol class="bars" id="bars"></ol>
+      </section>
+
+      <section aria-labelledby="h-curve">
+        <h2 id="h-curve">How a strategy grows</h2>
+        <p>Factor on portrait screens from 240 to 1200 dp wide. The chosen strategy is highlighted and the dashed line is the chosen screen.</p>
+        <canvas id="curve" role="img" aria-label="Growth of every strategy by screen width"></canvas>
+      </section>
+
+      <section aria-labelledby="h-orientation">
+        <h2 id="h-orientation">Orientation, device and conditions</h2>
+        <p>Press Rotate, or pick the TV, and watch the values that change.</p>
+        <table id="conditions"><thead><tr><th scope="col">Call</th><th scope="col">Meaning</th><th scope="col">Now</th></tr></thead><tbody></tbody></table>
+      </section>
+
+      <section aria-labelledby="h-custom">
+        <h2 id="h-custom">Your own strategy</h2>
+        <div class="split">
+          <div>
+            <h3>In code</h3>
+            <pre id="custom-code"></pre>
+            <h3><label for="formula">As a text formula</label></h3>
+            <input id="formula" type="text" spellcheck="false" value="base * clamp(pow(sw / 360, 0.6), 0.85, 1.6)" />
+            <p class="error" id="formula-error" role="status"></p>
+          </div>
+          <div>
+            <h3><label for="document">As JSON, the same file on every platform</label></h3>
+            <textarea id="document" spellcheck="false" rows="17"></textarea>
+            <p class="error" id="document-error" role="status"></p>
+          </div>
+        </div>
+        <ol class="bars" id="custom-bars"></ol>
+        <pre id="explain"></pre>
+      </section>
+
+      <section aria-labelledby="h-resize">
+        <h2 id="h-resize">Text that fits its box</h2>
+        <p>The largest size, in steps of 1 sp, that still fits. Edit the text or drag the sliders.</p>
+        <div class="controls">
+          <label>Width <input id="fit-w" type="range" min="120" max="520" value="360" /></label>
+          <label>Height <input id="fit-h" type="range" min="40" max="220" value="96" /></label>
+          <label>Lines <select id="fit-lines"><option value="1">1</option><option value="2" selected>2</option><option value="">any</option></select></label>
+        </div>
+        <div class="fit" id="fit" contenteditable="true" role="textbox" aria-label="Text to fit">Beds from 39 € on every night train</div>
+        <p id="fit-out"></p>
+      </section>
+
+      <section aria-labelledby="h-units">
+        <h2 id="h-units">Physical units</h2>
+        <p>Hold a bank card to the screen and drag until the outline matches it. Then a centimetre here is a real centimetre.</p>
+        <div class="controls"><label>Pixels per inch <input id="ppi" type="range" min="60" max="240" value="96" /> <output id="ppi-out" for="ppi"></output></label></div>
+        <div class="card" id="card">85.6 × 54 mm</div>
+        <table id="units"><thead><tr><th scope="col">Call</th><th scope="col">Meaning</th><th scope="col">Now</th></tr></thead><tbody></tbody></table>
+      </section>
+
+      <section aria-labelledby="h-scope">
+        <h2 id="h-scope">A panel with its own scale</h2>
+        <p>Drag the corner. Inside a scope the tokens follow the panel, not the window.</p>
+        <div class="panel" id="panel"><div class="panel-card"><strong>Seat 41</strong><span id="scope-out"></span></div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Inline, so the page also opens straight from the disk. -->
+  <script type="application/json" id="strategies">
+{
+  "version": 1,
+  "strategies": [
+    {
+      "id": "brand",
+      "reference": { "width": 360, "height": 640 },
+      "curve": { "type": "power", "exponent": 0.8 },
+      "clamp": { "min": 0.85, "max": 1.6 },
+      "fontScale": { "max": 1.3 },
+      "rules": [
+        { "when": { "device": ["tablet", "desktop"] },
+          "set": { "curve": { "type": "logarithmic", "k": 0.4 } } }
+      ]
+    },
+    { "id": "brandDense", "extends": "brand", "multiplier": 0.85 }
+  ]
+}
+  </script>
+  <script src="./app.js"></script>
+</body>
+</html>

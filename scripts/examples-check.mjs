@@ -116,9 +116,80 @@ for (const file of pages) {
   await page.close();
 }
 
+// app/ — the complete example: every section, on simulated screens, with the framed app in step.
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+  const at = `app @ ${viewport.width}×${viewport.height}`;
+  const { page, errors } = await open('app/index.html', viewport);
+  const settle = () => page.waitForTimeout(200);
+  const row = (id) => page.$eval(`#bars [data-id="${id}"] output`, (e) => parseFloat(e.textContent));
+  const cell = (table, call) => page.$$eval(`#${table} tbody tr`, (rows, c) =>
+    parseFloat(rows.find((r) => r.cells[0].textContent === c).cells[2].textContent), call);
+  const framed = async (selector, property) => {
+    const frame = page.frames().find((f) => f.url().includes('screen.html'));
+    return frame.$eval(selector, (e, p) => parseFloat(getComputedStyle(e)[p]), property);
+  };
+  check(`${at}: no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  check(`${at}: 12 strategies`, (await page.$$('#bars li')).length === 12);
+  check(`${at}: scaled 16 at 360 dp`, near(await row('scaled'), 16 * 1.2));
+  check(`${at}: power 16 at 360 dp`, near(await row('power'), 16 * Math.pow(1.2, 0.75)));
+  check(`${at}: the framed app uses the same scale`, near(await framed('.train', 'paddingTop'), 10 * 1.2));
+
+  await page.selectOption('#strategy', 'power');
+  await settle();
+  check(`${at}: the framed app follows the strategy`, near(await framed('.train', 'paddingTop'), 10 * Math.pow(1.2, 0.75)));
+  await page.selectOption('#strategy', 'brand');
+  await page.selectOption('#device', 'desktop');
+  await settle();
+  const brand = 1 + 0.4 * Math.log(900 / 360);
+  check(`${at}: JSON strategy with a device rule, in the lab`, near(await page.$eval('#custom-bars [data-id="brand"] output', (e) => parseFloat(e.textContent)), 48 * brand));
+  check(`${at}: JSON strategy with a device rule, in the framed app`, near(await framed('.train', 'paddingTop'), 10 * brand));
+
+  await page.fill('#document', '{ "version": 1, "strategies": [');
+  check(`${at}: broken JSON is reported`, (await page.textContent('#document-error')).length > 0);
+  check(`${at}: broken JSON keeps the last strategies`, (await page.$$('#custom-bars [data-id="brand"]')).length === 1);
+  await page.fill('#document', '{ "version": 1, "strategies": [{ "id": "flat", "curve": { "type": "constant", "factor": 2 } }] }');
+  check(`${at}: edited JSON is applied`, near(await page.$eval('#custom-bars [data-id="flat"] output', (e) => parseFloat(e.textContent)), 96));
+  check(`${at}: a removed strategy falls back to scaled`, (await page.$eval('#strategy', (e) => e.value)) === 'scaled');
+  await page.fill('#formula', 'base * (');
+  check(`${at}: broken formula is reported`, (await page.textContent('#formula-error')).length > 0);
+  await page.fill('#formula', 'base * 3');
+  check(`${at}: edited formula is applied`, near(await page.$eval('#custom-bars [data-id="text formula"] output', (e) => parseFloat(e.textContent)), 144));
+
+  await page.selectOption('#device', 'phone');
+  check(`${at}: portrait rotate value`, near(await cell('conditions', 'sdpRotate(16, 24)'), 16 * 1.2));
+  await page.click('#rotate');
+  await settle();
+  check(`${at}: landscape rotate value`, near(await cell('conditions', 'sdpRotate(16, 24)'), 24 * 1.2));
+  check(`${at}: the framed app is in landscape`, (await framed('main', 'width')) > 700);
+  await page.selectOption('#device', 'tv');
+  await settle();
+  check(`${at}: TV builder rule`, near(await cell('conditions', 'scaledDp(16).screen(…).sdp'), 40 * 3.6));
+
+  await page.selectOption('#device', 'phone');
+  await page.fill('#font', '1.5');
+  await settle();
+  check(`${at}: ssp follows the font scale`, near(await cell('conditions', 'ssp(14)'), 14 * 1.2 * 1.5));
+  check(`${at}: sem ignores the font scale`, near(await cell('conditions', 'sem(14)'), 14 * 1.2));
+  check(`${at}: the framed app follows the font scale`, near(await framed('.time', 'fontSize'), 18 * 1.2 * 1.5));
+  await page.check('#split');
+  check(`${at}: i variants stop scaling in a split window`, near(await cell('conditions', 'sdpi(16)'), 16));
+
+  await page.fill('#ppi', '192');
+  check(`${at}: calibrated centimetre`, near(await cell('units', 'cm(1)'), 192 / 2.54));
+  const before = await page.$eval('#fit', (e) => parseFloat(e.style.fontSize));
+  await page.fill('#fit-h', '40');
+  const after = await page.$eval('#fit', (e) => ({ size: parseFloat(e.style.fontSize), fits: e.scrollHeight <= e.clientHeight + 1 }));
+  check(`${at}: the text shrinks with its box`, after.size < before && after.fits, JSON.stringify({ before, after }));
+  await page.selectOption('#device', 'window');
+  await settle();
+  check(`${at}: "This window" uses the real size`, (await page.textContent('#metrics')).startsWith(String(viewport.width)));
+  check(`${at}: no page errors`, errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 await browser.close();
 if (failures) {
   console.error(`\n${failures} example check(s) failed.`);
   process.exit(1);
 }
-console.log(`\nAll ${pages.length} examples passed.`);
+console.log(`\nAll ${pages.length} examples and the app passed.`);
