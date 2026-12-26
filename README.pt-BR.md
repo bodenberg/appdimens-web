@@ -219,8 +219,7 @@ Guia: [docs/pt-BR/custom.md](docs/pt-BR/custom.md) · documentação completa: [
 npm, Yarn e pnpm usam o mesmo registro npm, então uma publicação serve aos três:
 
 ```bash
-npm login
-npm publish --access public      # o prepublishOnly roda `npm run check` antes
+git tag v<version> && git push origin v<version>   # .github/workflows/release.yml confere e publica, sem token
 # usuários: npm i webdimens · yarn add webdimens · pnpm add webdimens
 ```
 
