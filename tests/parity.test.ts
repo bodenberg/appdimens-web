@@ -1,5 +1,5 @@
 /**
- * Parity with AppDimens Dynamic 3.2.0 (Android).
+ * Parity with AppDimens Dynamic 3.3.0 (Android).
  *
  * The oracle below is an independent transcription of the Kotlin `calculate*Dp` kernels
  * (DimenSdpExtensions / Dimen<Strategy>DpExtensions + DimenCalculationPlumbing).

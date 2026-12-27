@@ -1,4 +1,4 @@
-# webdimens — API reference (3.2.1)
+# webdimens — API reference (3.3.0)
 
 All numbers are **CSS px** unless the name ends in `Px` (device px = CSS px × devicePixelRatio).
 

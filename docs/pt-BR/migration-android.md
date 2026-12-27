@@ -8,7 +8,7 @@ no final lista o que é diferente na web.
 
 | Android | Web |
 |---|---|
-| `implementation(platform("…:appdimens-dynamic-bom:3.2.0"))` + módulos | `npm install webdimens` (um único pacote; as estratégias são entry points: `webdimens/power`, …) |
+| `implementation(platform("…:appdimens-dynamic-bom:3.3.0"))` + módulos | `npm install webdimens` (um único pacote; as estratégias são entry points: `webdimens/power`, …) |
 | `AppDimensProvider { … }` (Compose) | `install()` uma vez no entry point, ou `useWebDimens()` / `app.use(WebDimens)` / `provideWebDimens()` |
 | `DimenCache` / `DimenMetrics` | o runtime: `getMetrics()`, `subscribe()`, `setMetrics()` |
 

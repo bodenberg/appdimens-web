@@ -1,7 +1,7 @@
 # webdimens — AppDimens Dynamic para a web
 
 `dp` / `sp` responsivos na web com **a mesma matemática e os mesmos nomes de API do
-[AppDimens Dynamic](https://github.com/bodenberg/appdimens-dynamic) 3.2.0 para Android**:
+[AppDimens Dynamic](https://github.com/bodenberg/appdimens-dynamic) 3.3.0 para Android**:
 `sdp`, `hdp`, `wdp`, `ssp`, `sem`, sufixos `a` / `i` / `ia` / `Px`, inversores de orientação,
 facilitadores `Rotate` / `Mode` / `Qualifier` / `Screen`, builders `scaledDp().screen()`,
 12 estratégias de escala, resize e unidades físicas.
@@ -165,8 +165,6 @@ diretamente dos kernels Kotlin. `tests/parity.test.ts` compara todas as estraté
 inversores × flags em 12 tamanhos de janela. Veja a tabela de fórmulas no [README em inglês](README.md#strategies).
 
 ## Estratégias personalizadas (`webdimens/custom`)
-
-> Módulo novo: a versão do `webdimens` no npm ainda não o tem; ele vem na próxima versão.
 
 Defina sua **própria** lei de escala quando nenhuma das 12 embutidas servir. Você também pode compartilhar uma mesma lei entre apps e plataformas: o mesmo JSON funciona em Android, iOS, Flutter, React Native, KMP, Games e .NET.
 
