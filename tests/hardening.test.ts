@@ -13,6 +13,7 @@ import {
   setMetrics,
   uninstall,
 } from '../src/index';
+import { parseStrategiesDocument } from '../src/custom/engine';
 
 describe('CSS injection through class / attribute text', () => {
   it('rejects classes whose value could close the rule', () => {
@@ -90,5 +91,33 @@ describe('DOM runtime robustness', () => {
     await new Promise((r) => setTimeout(r, 0)); // MutationObserver callbacks are microtasks
     expect(style.textContent).toBe('.card{padding:calc(16 * var(--sdp))}');
     flush();
+  });
+});
+
+/** Quadratic regular expressions took seconds with these inputs; linear code takes a few milliseconds. */
+describe('very long hostile text is read in linear time', () => {
+  const quick = (run: () => unknown): void => {
+    const start = performance.now();
+    run();
+    expect(performance.now() - start).toBeLessThan(1000);
+  };
+
+  it('unclosed url( and quotes', () => {
+    const text = 'url('.repeat(100_000);
+    quick(() => expect(dimenCss(text)).toBe(text));
+    expect(dimenCss(`url(a 16sdp.png) "8sdp" '8sdp' 16sdp`)).toBe(`url(a 16sdp.png) "8sdp" '8sdp' calc(16 * var(--sdp))`);
+    expect(dimenCss('"8sdp 16sdp')).toBe('"8sdp calc(16 * var(--sdp))');
+    expect(dimenCss('url(8sdp "x 16sdp" 16sdp')).toBe('url(calc(8 * var(--sdp)) "x 16sdp" calc(16 * var(--sdp))');
+  });
+
+  it('spaces in a data-dimen value', () => {
+    quick(() => compileDimenAttribute(`padding: 8px${' '.repeat(200_000)}8px`));
+    expect(compileDimenAttribute('padding: 8px   !important')[0]!.css).toContain('{padding:8px !important}');
+  });
+
+  it('an unclosed string in a strategies document', () => {
+    quick(() => expect(() => parseStrategiesDocument(`"${'\\"'.repeat(200_000)}`, () => undefined)).toThrow(SyntaxError));
+    expect(() => parseStrategiesDocument('['.repeat(65), () => undefined)).toThrow(/nested more than 64/);
+    expect(() => parseStrategiesDocument(`{"id":"${'['.repeat(100)}\\"${'{'.repeat(100)}"}`, () => undefined)).not.toThrow(/nested/);
   });
 });

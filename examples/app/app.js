@@ -60,8 +60,9 @@ function renderFrame(m) {
 }
 
 // ── Strategies ────────────────────────────────────────────────────────────
+const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const bar = (name, code, value, max, current, unit = 'px') =>
-  `<li${current ? ' aria-current="true"' : ''} data-id="${name}"><span>${name}</span><code>${code}</code>` +
+  `<li${current ? ' aria-current="true"' : ''} data-id="${name}"><span>${name}</span><code>${esc(code)}</code>` +
   `<span class="bar" style="width:${(100 * value) / max}%"></span><output>${value.toFixed(2)} ${unit}</output></li>`;
 
 function renderStrategies() {
