@@ -2,6 +2,14 @@
 
 ## Latest — in production (`main`)
 
+- **Behaviour change (accessibility): text grows with the browser's page zoom.** `ssp`, the `sp` units of every strategy, `csp`, `space*Sp`
+  and their CSS variables used to cancel the zoom: at 200 % the text kept its size on the screen, which fails WCAG 1.4.4. Now it is
+  twice as large, like ordinary `px` text. At 100 % nothing changes. Layout (`dp`) still follows the window; `sem`, `fontScale: false` and
+  custom strategies with `fontScale: 'ignore'` still ignore the user's settings. Check boxes with a fixed height that hold text.
+  `configure({ pageZoom: 1 })` restores the old behaviour. New: the `pageZoom` option, `DimenMetrics.pageZoom` and
+  `DimenMetrics.textMetrics`. Limits (pages opened already zoomed in some browsers, element scopes, pure CSS) are in
+  [Runtime › Page zoom](docs/runtime.md#page-zoom).
+
 - **Security:** very long hostile text can no longer freeze the page: `dimenCss()` and stylesheets with many unclosed `url(`, `data-dimen` values
   with long runs of spaces, and strategy JSON with an unclosed string took seconds, growing with the square of the size. They are now linear,
   with the same results. Development tools (Vite, undici, parse5) updated to patched versions; the package itself has no dependencies.

@@ -43,6 +43,7 @@ Always call `install()` once in the app entry (the CDN script does it automatica
 
 - **Default: scaled** (`sdp`, `hdp`, `wdp`, `ssp`). Recommend it first.
 - `sdp` for spacing / radii / icons; `hdp` vertical rhythm; `wdp` width-driven columns; `ssp` text; `sem` text that must ignore the user's font setting (rare — prefer `ssp` for accessibility).
+- `ssp` text also grows with the browser page zoom; `sdp` follows the window. Give boxes that hold text `min-height`, not `height`.
 - `a` suffix (`sdpa`) when very wide/tall windows look too large/small; `i` suffix only for split-screen policies.
 - Other strategies only when visual QA asks for another curve: power `pw` (softer on big screens), fluid `f` (bounded 0.8–1.2×), auto `a`, logarithmic `log` (strong damping), interpolated `i`, percent `p` (+ literal `spaceW(10)`), diagonal `dg`, perimeter `pr`, fill `fl`, fit `ft`, density `d`. Strategies register automatically the first time one of their tokens is used (`dimen('10pwsdp')`, `p:10pwsdp`, `data-dimen`, `class="ad-power"`). For tokens the runtime never sees — hand-written `var(--pwsdp)` or PostCSS output — add `install({ strategies: ['power'] })` (or `'all'`). Import the module only for its named functions (`pwsdp`, `powerDp`).
 - Subtree switch without renaming tokens: `class="ad-power"`, flags: `ad-a`, `ad-i`, `ad-ia`.

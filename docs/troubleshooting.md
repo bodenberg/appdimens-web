@@ -44,8 +44,13 @@ runtime never parses — a stylesheet you wrote with `var(--fsdp)`, or PostCSS o
 ## Text sizes ignore the user's font size setting
 
 `sp` values use the browser's default font size (Settings → Appearance → Font size), measured once. If the user changes it
-while the page is open, call `refresh()`. Use `ssp` / `--ssp` for text; `sem` / `--sem` deliberately ignore the setting. Page
-zoom is different: it changes `devicePixelRatio` and the viewport size, which the runtime tracks automatically.
+while the page is open, call `refresh()`. Use `ssp` / `--ssp` for text; `sem` / `--sem` deliberately ignore the setting.
+
+## Page zoom enlarges the text but not the layout
+
+That is intended, so that everybody can enlarge the text: `sp` values grow with the page zoom, `dp` values follow the window. If the
+text no longer fits, give its box `min-height` instead of `height`. See [Page zoom](./runtime.md#page-zoom), also for the cases where
+the zoom cannot be detected and for `pageZoom: 1`, which turns it off.
 
 ## Auto-resized text is always at the maximum size, or overflows
 

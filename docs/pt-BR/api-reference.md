@@ -30,14 +30,14 @@ function createDimenScope(element: HTMLElement, options?: DimenScopeOptions): Di
 | Tipo | Campos |
 |---|---|
 | `InstallOptions` | `WebDimensConfig` + `declarative?: boolean` (padrão `true`) + `strategies?: readonly string[] \| 'all'` |
-| `WebDimensConfig` | `cssVariables?`, `cssNonce?`, `uiModeType?: UiModeType \| (size) => UiModeType`, `fontScale?`, `multiWindow?: boolean \| (size) => boolean`, `measure?: () => { width, height }` |
-| `DimenMetricsInit` | `screenWidthDp`, `screenHeightDp`, `smallestScreenWidthDp?`, `density?`, `fontScale?`, `orientation?`, `uiModeType?`, `isInMultiWindowMode?` |
+| `WebDimensConfig` | `cssVariables?`, `cssNonce?`, `uiModeType?: UiModeType \| (size) => UiModeType`, `fontScale?`, `multiWindow?: boolean \| (size) => boolean`, `measure?: () => { width, height }`, `pageZoom?: number \| () => number` |
+| `DimenMetricsInit` | `screenWidthDp`, `screenHeightDp`, `smallestScreenWidthDp?`, `density?`, `fontScale?`, `orientation?`, `uiModeType?`, `isInMultiWindowMode?`, `pageZoom?` |
 | `DimenScopeOptions` | `strategies?`, `cssVariables?` (padrão `true`), `onChange?(m)` |
 | `DimenScope` | `metrics`, `dp(value, qualifier?, options?)`, `sp(value, qualifier?, options?)`, `update()`, `disconnect()` |
 
 `class DimenMetrics` — snapshot imutável. Construtor `new DimenMetrics(init: DimenMetricsInit)`; estático `DEFAULT`
 (300 × 533). Campos: `screenWidthDp`, `screenHeightDp`, `smallestScreenWidthDp`, `smallestWidthDp`, `density`, `fontScale`,
-`orientation`, `isLandscape`, `isPortrait`, `uiModeType`, `isInMultiWindowMode`, `minDimensionDp`, `maxDimensionDp`, `scale`,
+`orientation`, `isLandscape`, `isPortrait`, `uiModeType`, `isInMultiWindowMode`, `pageZoom`, `textMetrics`, `minDimensionDp`, `maxDimensionDp`, `scale`,
 `screenWidthFactor`, `screenHeightFactor`, `normalizedAspectRatio`, `logNormalizedAspectRatio`, `defaultAspectRatioMultiplier`,
 `defaultScaledAspectRatioMultiplier`, `powerScale`, `interpolatedScale`, `diagonalScale`, `perimeterScale`,
 `logarithmicScale`. Métodos: `scaledMultiplier(applyAspectRatio, k?)`, `aspectRatioMultiplier(k?)`, `equals(other)`.

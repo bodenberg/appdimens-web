@@ -39,7 +39,11 @@ Estratégias se registram automaticamente quando o runtime encontra um dos seus 
 
 ## Tamanhos de texto ignoram a configuração de tamanho de fonte do usuário
 
-Valores `sp` usam o tamanho de fonte padrão do navegador (Configurações → Aparência → Tamanho da fonte), medido uma vez. Se o usuário mudar isso com a página aberta, chame `refresh()`. Use `ssp` / `--ssp` para texto; `sem` / `--sem` ignoram a configuração de propósito. O zoom da página é diferente: ele muda `devicePixelRatio` e o tamanho da viewport, o que o runtime acompanha automaticamente.
+Valores `sp` usam o tamanho de fonte padrão do navegador (Configurações → Aparência → Tamanho da fonte), medido uma vez. Se o usuário mudar isso com a página aberta, chame `refresh()`. Use `ssp` / `--ssp` para texto; `sem` / `--sem` ignoram a configuração de propósito. 
+
+## O zoom da página aumenta o texto, mas não o layout
+
+É intencional, para que todos possam ampliar o texto: valores `sp` crescem com o zoom da página, valores `dp` seguem a janela. Se o texto não couber mais, dê à caixa `min-height` em vez de `height`. Veja [Zoom da página](./runtime.md#zoom-da-página), também para os casos em que o zoom não pode ser detectado e para `pageZoom: 1`, que desliga isso.
 
 ## Texto com redimensionamento automático fica sempre no tamanho máximo, ou transborda
 

@@ -24,6 +24,7 @@ uninstall();                                 // para o rastreamento, remove o CS
 | `fontScale` | `number` | medido | força a escala de fonte |
 | `multiWindow` | `boolean` ou `(size) => boolean` | detectado | força o estado de multijanela |
 | `measure` | `() => ({ width, height })` | `innerWidth` × altura da viewport de layout | mede outra coisa como "a janela" |
+| `pageZoom` | `number` ou `() => number` | detectado | força o zoom da página (1 = 100 %); `1` desliga o [zoom do texto](#zoom-da-página) |
 
 `install()` é idempotente: chamadas posteriores atualizam as opções. Os pacotes de CDN chamam-no ao carregar (para desativar, use
 `<script … data-no-install>`). Acessores como `sdp()` funcionam sem `install()`; eles começam a rastrear a viewport de forma preguiçosa.
@@ -104,6 +105,33 @@ valores ignoram o zoom da página no Chromium. Ela controla as variantes `i`, a 
 A escala de fonte é o tamanho de fonte padrão do navegador dividido por 16, medido uma vez com um elemento oculto de
 `font-size: medium` (assim, uma regra do site como `html { font-size: 62.5% }` não afeta o resultado). Os usuários mudam isso nas
 configurações do navegador; chame `refresh()` para medir de novo, ou force com `configure({ fontScale })`.
+
+## Zoom da página
+
+Aumentar o zoom (Ctrl +) diminui a viewport, então um tamanho que segue a viewport fica igual na tela. Para texto isso é uma
+barreira: o critério 1.4.4 da WCAG 2 pede que o texto possa ser ampliado até 200 %. Por isso o runtime escala o **texto** para a
+janela sem o zoom, e o navegador então o amplia como qualquer texto em `px`. Com zoom de 200 %:
+
+| | Na tela |
+|---|---|
+| Texto: `ssp` e o `sp` de todas as estratégias, `csp`, `space*Sp`, `--ssp`, classes, `data-dimen` | duas vezes maior |
+| Layout: `sdp` e todos os `dp`, `space*` | igual: continua seguindo a janela |
+| `sem`, `fontScale: false`, estratégias customizadas com `fontScale: 'ignore'` | igual: ignoram as preferências de texto do usuário |
+
+O texto agora cresce dentro de caixas que não crescem. Deixe as caixas com texto crescerem junto: use `min-height` em vez de
+`height` e permita a quebra de linha. `getMetrics().pageZoom` é o zoom em uso, e `getMetrics().textMetrics` é a janela para a qual o
+texto é escalado.
+
+Os navegadores não informam o zoom; o runtime o reconhece quando `devicePixelRatio` muda e a janela não (no Safari, quando os dois
+lados da viewport encolhem juntos). O que ele não consegue ver:
+
+- uma página **aberta já com zoom** no Firefox, em um `<iframe>` ou com um painel lateral do navegador aberto: o texto mantém o
+  tamanho que tinha a 100 % até o zoom mudar. A mudança então é contada a partir do zoom com que a página abriu;
+- [escopos por elemento](#escopos-por-elemento) e os arquivos em CSS puro (`webdimens/css`, SCSS), que não têm informação de zoom: o
+  texto deles segue apenas o elemento ou a viewport.
+
+Onde o zoom é conhecido (Electron, um quiosque), informe-o: `configure({ pageZoom: () => webFrame.getZoomFactor() })`. `pageZoom: 1`
+desliga isso, que era o comportamento até a 3.2.1.
 
 ## CSP e onde fica o CSS
 

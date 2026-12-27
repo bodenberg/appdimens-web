@@ -29,6 +29,11 @@ export interface DimenMetricsInit {
   uiModeType?: UiModeType;
   /** Window is a split/floating window (drives the `i` variants). Default false. */
   isInMultiWindowMode?: boolean;
+  /**
+   * Browser page zoom that the other fields already include (1 = 100 %, 2 = 200 %). Text (`sp`) is scaled for the
+   * window without the zoom, so that zooming in enlarges it. Default 1.
+   */
+  pageZoom?: number;
 }
 
 const positiveOr = (v: number | undefined, fallback: number): number =>
@@ -50,6 +55,10 @@ export class DimenMetrics {
   readonly orientation: Orientation;
   readonly uiModeType: UiModeType;
   readonly isInMultiWindowMode: boolean;
+  /** Browser page zoom, 1 when there is none or it is not known. */
+  readonly pageZoom: number;
+  /** The same window without the page zoom: what text (`sp`) is scaled for. This very snapshot at 100 %. */
+  readonly textMetrics: DimenMetrics;
 
   readonly isLandscape: boolean;
   readonly isPortrait: boolean;
@@ -120,6 +129,22 @@ export class DimenMetrics {
       BASE_DIAGONAL_DP;
     this.perimeterScale = (this.minDimensionDp + this.maxDimensionDp) / BASE_PERIMETER_DP;
     this.logarithmicScale = logarithmicScaleFor(sw);
+
+    const zoom = positiveOr(init.pageZoom, 1);
+    this.pageZoom = zoom;
+    this.textMetrics =
+      zoom === 1
+        ? this
+        : new DimenMetrics({
+            screenWidthDp: w * zoom,
+            screenHeightDp: h * zoom,
+            smallestScreenWidthDp: this.smallestScreenWidthDp * zoom,
+            density: this.density / zoom,
+            fontScale: this.fontScale,
+            orientation: this.orientation,
+            uiModeType: this.uiModeType,
+            isInMultiWindowMode: this.isInMultiWindowMode,
+          });
     Object.freeze(this);
   }
 
@@ -152,7 +177,8 @@ export class DimenMetrics {
       other.fontScale === this.fontScale &&
       other.orientation === this.orientation &&
       other.uiModeType === this.uiModeType &&
-      other.isInMultiWindowMode === this.isInMultiWindowMode
+      other.isInMultiWindowMode === this.isInMultiWindowMode &&
+      other.pageZoom === this.pageZoom
     );
   }
 

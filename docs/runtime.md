@@ -24,6 +24,7 @@ uninstall();                                 // stop tracking, remove generated 
 | `fontScale` | `number` | measured | force the font scale |
 | `multiWindow` | `boolean` or `(size) => boolean` | detected | force the multi-window state |
 | `measure` | `() => ({ width, height })` | `innerWidth` × layout-viewport height | measure something else as "the window" |
+| `pageZoom` | `number` or `() => number` | detected | force the browser page zoom (1 = 100 %); `1` turns the [text zoom](#page-zoom) off |
 
 `install()` is idempotent: later calls update options. The CDN bundles call it on load (opt out with
 `<script … data-no-install>`). Accessors such as `sdp()` work without `install()`; they start tracking the viewport lazily.
@@ -103,6 +104,32 @@ page zoom in Chromium. It drives the `i` variants, the `ad-i` class and the `@mw
 The font scale is the browser's default font size divided by 16, measured once with a hidden `font-size: medium` element
 (so a site rule like `html { font-size: 62.5% }` does not affect it). Users change it in the browser settings; call `refresh()`
 to measure again, or force it with `configure({ fontScale })`.
+
+## Page zoom
+
+Zooming in (Ctrl +) makes the viewport smaller, so a size that follows the viewport stays the same on the screen. For text that
+is a barrier: WCAG 2 success criterion 1.4.4 asks that text can be enlarged to 200 %. The runtime therefore scales **text** for the
+window without the zoom, and the browser then enlarges it like any `px` text. At 200 % zoom:
+
+| | On the screen |
+|---|---|
+| Text: `ssp` and the `sp` of every strategy, `csp`, `space*Sp`, `--ssp`, classes, `data-dimen` | twice as large |
+| Layout: `sdp` and every `dp`, `space*` | unchanged: it still follows the window |
+| `sem`, `fontScale: false`, custom strategies with `fontScale: 'ignore'` | unchanged: they opt out of the user's text settings |
+
+Text now grows inside boxes that do not. Let boxes that hold text grow with it: use `min-height` instead of `height`, and let text
+wrap. `getMetrics().pageZoom` is the zoom in use, and `getMetrics().textMetrics` the window that text is scaled for.
+
+Browsers do not report the zoom; the runtime recognises it when `devicePixelRatio` changes and the window does not (in Safari, when
+both sides of the viewport shrink together). What it cannot see:
+
+- a page **opened already zoomed** in Firefox, in an `<iframe>`, or with a browser side panel open: text keeps the size it had
+  at 100 % until the zoom changes. The change is then counted from the zoom it opened with;
+- [element scopes](#element-scopes) and the pure-CSS files (`webdimens/css`, SCSS), which have no zoom information: their text follows
+  the element or the viewport only.
+
+Where the zoom is known (Electron, a kiosk), pass it: `configure({ pageZoom: () => webFrame.getZoomFactor() })`. `pageZoom: 1` turns
+this off, which was the behaviour up to 3.2.1.
 
 ## CSP and where the CSS goes
 
