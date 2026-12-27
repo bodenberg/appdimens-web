@@ -128,12 +128,20 @@ export const VARIANTS: readonly AxisVariant[] = Object.freeze([
 
 export const FLAG_SUFFIXES = ['', 'a', 'i', 'ia'] as const;
 export const SLOT_COUNT = VARIANTS.length * 4;
+/** A table holds the layout factors, then the text (`sp`) factors: `t[slot]` and `t[slot + SLOT_COUNT]`. */
+export const TABLE_SIZE = SLOT_COUNT * 2;
 
-/** Fills `out` (length SLOT_COUNT) with every precomputed factor for one snapshot. */
+/** Fills `out` (length TABLE_SIZE) with every precomputed factor for one snapshot. */
 export function fillFactorTable(def: StrategyDef, m: DimenMetrics, out: Float64Array): void {
+  fillFactors(def, m, out, 0);
+  if (m.textMetrics === m) out.copyWithin(SLOT_COUNT, 0, SLOT_COUNT);
+  else fillFactors(def, m.textMetrics, out, SLOT_COUNT);
+}
+
+function fillFactors(def: StrategyDef, m: DimenMetrics, out: Float64Array, offset: number): void {
   for (let v = 0; v < VARIANTS.length; v++) {
     const variant = VARIANTS[v]!;
-    const base = v * 4;
+    const base = offset + v * 4;
     const plain = computeFactor(def, m, variant.qualifier, variant.inverter, false, false);
     const ar = computeFactor(def, m, variant.qualifier, variant.inverter, false, true);
     out[base] = plain;

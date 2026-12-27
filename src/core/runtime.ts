@@ -10,8 +10,9 @@
  */
 import { DENSITY_DPI_BASE } from './constants';
 import { UiModeType } from './enums';
+import { currentPageZoom, resetPageZoom } from './zoom';
 import { DimenMetrics, type DimenMetricsInit } from './metrics';
-import { fillFactorTable, FLAG_SUFFIXES, SLOT_COUNT, VARIANTS, type StrategyDef } from './strategy';
+import { fillFactorTable, FLAG_SUFFIXES, SLOT_COUNT, TABLE_SIZE, VARIANTS, type StrategyDef } from './strategy';
 
 export interface WebDimensConfig {
   /**
@@ -29,6 +30,11 @@ export interface WebDimensConfig {
   multiWindow?: boolean | ((size: { width: number; height: number }) => boolean);
   /** Custom viewport measure (CSS px). Default: `innerWidth` × layout-viewport height. */
   measure?: () => { width: number; height: number };
+  /**
+   * Browser page zoom (1 = 100 %), or a function that returns it. Text (`sp`) grows with it. Default: detected.
+   * `1` turns it off: text then keeps its size on the screen when the user zooms, like the layout.
+   */
+  pageZoom?: number | (() => number);
 }
 
 /** Hot-path state shared with the generated accessors. Read-only for consumers. */
@@ -70,7 +76,7 @@ const hasWindow = (): boolean => typeof window !== 'undefined' && typeof documen
 export function register(def: StrategyDef): Float64Array {
   let r = byDef.get(def);
   if (!r) {
-    r = { def, table: new Float64Array(SLOT_COUNT) };
+    r = { def, table: new Float64Array(TABLE_SIZE) };
     fillFactorTable(def, S.metrics, r.table);
     registry.push(r);
     byDef.set(def, r);
@@ -205,6 +211,7 @@ export function uninstall(): void {
   pinned = null;
   config = {};
   measuredFontScale = 0;
+  resetPageZoom();
   if (frame && hasWindow()) (window.cancelAnimationFrame || clearTimeout)(frame);
   frame = 0;
   S.dirty = true;
@@ -283,6 +290,7 @@ interface NavigatorWithPosture extends Navigator {
 /** Reads the window into snapshot inputs. Exported for scoped snapshots and tests. */
 export function readEnvironment(size?: { width: number; height: number }): DimenMetricsInit {
   const s = size ?? config.measure?.() ?? viewportSize();
+  const forcedZoom = config.pageZoom;
   return {
     screenWidthDp: s.width,
     screenHeightDp: s.height,
@@ -290,6 +298,7 @@ export function readEnvironment(size?: { width: number; height: number }): Dimen
     fontScale: config.fontScale ?? fontScale(),
     uiModeType: uiMode(s),
     isInMultiWindowMode: multiWindow(s),
+    pageZoom: typeof forcedZoom === 'function' ? forcedZoom() : (forcedZoom ?? currentPageZoom()),
   };
 }
 
@@ -382,7 +391,7 @@ export function cssDeclarations(m: DimenMetrics, strategies: readonly StrategyDe
     `--ad-w:${px(m.screenWidthDp)};--ad-h:${px(m.screenHeightDp)};--ad-sw:${px(m.smallestScreenWidthDp)};` +
     `--ad-density:${m.density};--ad-dpi:${m.density * DENSITY_DPI_BASE};--ad-font-scale:${m.fontScale};` +
     `--ad-landscape:${m.isLandscape ? 1 : 0};--ad-multi-window:${m.isInMultiWindowMode ? 1 : 0};`;
-  const table = new Float64Array(SLOT_COUNT);
+  const table = new Float64Array(TABLE_SIZE);
   for (const def of strategies) {
     const r = byDef.get(def);
     const t = r && m === S.metrics ? r.table : (fillFactorTable(def, m, table), table);
@@ -400,7 +409,7 @@ function strategyDeclarations(prefix: string, t: Float64Array, fs: number): stri
       const flag = FLAG_SUFFIXES[f];
       out += `--${prefix}${axis}dp${token}${flag}:${px(factor)};`;
       if (token === '') {
-        out += `--${prefix}${axis}sp${flag}:${px(factor * fs)};--${prefix}${axis}em${flag}:${px(factor)};`;
+        out += `--${prefix}${axis}sp${flag}:${px(t[SLOT_COUNT + v * 4 + f]! * fs)};--${prefix}${axis}em${flag}:${px(factor)};`;
       }
     }
   }

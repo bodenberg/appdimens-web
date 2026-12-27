@@ -5,7 +5,7 @@
 import { DpQualifier, Inverter, Orientation, UiModeType } from './enums';
 import type { DimenMetrics } from './metrics';
 import { register, S, sync } from './runtime';
-import { computeFactor, readScreenDp, variantSlot, type StrategyDef } from './strategy';
+import { computeFactor, readScreenDp, SLOT_COUNT, variantSlot, type StrategyDef } from './strategy';
 
 /** Options shared by the generic resolvers and the facilitators. */
 export interface DimenOptions {
@@ -68,16 +68,18 @@ export function pxFn(t: Float64Array, slot: number) {
   };
 }
 
-/** `value × factor × fontScale` → CSS px (sp family). */
+/** `value × text factor × fontScale` → CSS px (sp family). */
 export function spFn(t: Float64Array, slot: number) {
+  slot += SLOT_COUNT;
   return (value: number): number => {
     if (S.dirty) sync();
     return value * t[slot]! * S.fs;
   };
 }
 
-/** `value × factor × fontScale × devicePixelRatio` → device px. */
+/** `value × text factor × fontScale × devicePixelRatio` → device px. */
 export function spPxFn(t: Float64Array, slot: number) {
+  slot += SLOT_COUNT;
   return (value: number): number => {
     if (S.dirty) sync();
     return value * t[slot]! * S.fs * S.dpr;
@@ -98,11 +100,14 @@ export function resolve(
   const mw = opts?.ignoreMultiWindows === true;
   const ar = opts?.applyAspectRatio === true;
   const k = opts?.customSensitivityK ?? null;
-  let factor: number;
+  const text = kind === KIND_SP && opts?.fontScale !== false;
   const slot = k == null ? variantSlot(qualifier, inverter, mw, ar) : -1;
-  factor = slot >= 0 ? b.table[slot]! : computeFactor(b.def, S.metrics, qualifier, inverter, mw, ar, k);
+  const factor =
+    slot >= 0
+      ? b.table[text ? slot + SLOT_COUNT : slot]!
+      : computeFactor(b.def, text ? S.metrics.textMetrics : S.metrics, qualifier, inverter, mw, ar, k);
   let out = value * factor;
-  if (kind === KIND_SP && opts?.fontScale !== false) out *= S.fs;
+  if (text) out *= S.fs;
   return px ? out * S.dpr : out;
 }
 

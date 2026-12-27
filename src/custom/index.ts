@@ -138,6 +138,8 @@ export class ScalingStrategy {
   readonly cssSpVar: string;
   private memoKey: object | null = null;
   private memo: ResolvedScaling | null = null;
+  private textMemoKey: object | null = null;
+  private textMemo: ResolvedScaling | null = null;
   /** `withAxis` variants of this instance (per source instance, never shared across same-id strategies). */
   private readonly axisVariants = new Map<ScalingAxis, ScalingStrategy>();
 
@@ -156,6 +158,20 @@ export class ScalingStrategy {
     this.memoKey = metrics;
     this.memo = r;
     return r;
+  }
+
+  /**
+   * Resolution used for text: the window without the page zoom, so that zooming in enlarges it. A strategy (or rule)
+   * that ignores the font scale ignores the zoom too, like `sem`.
+   */
+  resolveText(metrics: DimenMetrics = current()): ResolvedScaling {
+    const text = metrics.textMetrics;
+    if (text === metrics) return this.resolve(metrics);
+    if (this.textMemoKey === text && this.textMemo) return this.textMemo;
+    const r = resolveScaling(this.config, toScreenSnapshot(text));
+    this.textMemoKey = text;
+    this.textMemo = r.config.fontScale.type === 'ignore' ? this.resolve(metrics) : r;
+    return this.textMemo;
   }
 
   /** Resolution for an explicit platform-free snapshot (tests, previews, SSR). */
@@ -181,13 +197,13 @@ export class ScalingStrategy {
 
   /** Text: `value` sp → CSS px, with the strategy font-scale policy. */
   sp(value: number, metrics?: DimenMetrics): number {
-    return this.resolve(metrics).scaleSpDp(value);
+    return this.resolveText(metrics).scaleSpDp(value);
   }
 
   /** Text → device px. */
   spPx(value: number, metrics?: DimenMetrics): number {
-    const r = this.resolve(metrics);
-    return r.scaleSpDp(value) * r.screen.density;
+    const m = metrics ?? current();
+    return this.resolveText(m).scaleSpDp(value) * m.density;
   }
 
   /**
@@ -561,10 +577,10 @@ export function customCssDeclarations(
   let out = '';
   const d = getDefaultScalingStrategy();
   const dr = d.resolve(metrics);
-  out += `--cdp:${round(dr.valueFactor)}px;--csp:${round(dr.scaleSpDp(1))}px;`;
+  out += `--cdp:${round(dr.valueFactor)}px;--csp:${round(d.resolveText(metrics).scaleSpDp(1))}px;`;
   for (const s of strategies) {
     const r = s.resolve(metrics);
-    out += `${s.cssVar}:${round(r.valueFactor)}px;${s.cssSpVar}:${round(r.scaleSpDp(1))}px;`;
+    out += `${s.cssVar}:${round(r.valueFactor)}px;${s.cssSpVar}:${round(s.resolveText(metrics).scaleSpDp(1))}px;`;
   }
   return out;
 }

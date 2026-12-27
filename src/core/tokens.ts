@@ -11,7 +11,7 @@
 import { DpQualifier } from './enums';
 import { ensurePrefix } from './defs';
 import { S, sync } from './runtime';
-import { VARIANTS } from './strategy';
+import { SLOT_COUNT, VARIANTS } from './strategy';
 
 /** Strategy name prefixes (Android prefix map) → strategy id / module. */
 export const STRATEGY_PREFIXES: Readonly<Record<string, string>> = Object.freeze({
@@ -143,8 +143,7 @@ function resolveToken(value: number, t: ParsedToken): number {
   // Every strategy is known to the core: its table is registered on first use.
   const table = ensurePrefix(t.prefix)!;
   if (S.dirty) sync();
-  let out = value * table[t.slot]!;
-  if (t.kind === 'sp') out *= S.fs;
+  const out = t.kind === 'sp' ? value * table[t.slot + SLOT_COUNT]! * S.fs : value * table[t.slot]!;
   return t.px ? out * S.dpr : out;
 }
 
