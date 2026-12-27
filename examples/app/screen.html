@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Night trains — a screen built with webdimens</title>
+  <script src="../../dist/webdimens.global.js"></script>
+  <style>
+    :root { --ink: #f4f1e8; --dim: #9aa6b8; --night: #0e1a2b; --panel: #17273d; --lamp: #ffc53d; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--night); color: var(--ink); font-family: system-ui, sans-serif; overflow-x: hidden; }
+    h1, p { margin: 0; }
+    main { min-height: 100%; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); }
+    .hero { background: var(--lamp); color: var(--night); display: grid; align-content: space-between; min-width: 0; }
+    .hero h1 { white-space: nowrap; overflow: hidden; font-weight: 750; line-height: 1.15; }
+    .hero div { display: flex; justify-content: space-between; font-weight: 600; }
+    .train { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; background: var(--panel); }
+    .time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--lamp); }
+    .via { color: var(--dim); }
+    button { border: 0; background: var(--lamp); color: var(--night); font: inherit; font-weight: 700; cursor: pointer; }
+    button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    button[aria-pressed="true"] { background: var(--ink); }
+    @media (orientation: landscape) { main { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+    :root[data-ad-mode="watch"] .via, :root[data-ad-mode="watch"] .hero p, :root[data-ad-mode="watch"] .train:nth-child(n + 3) { display: none; }
+  </style>
+  <!-- Unit literals in a stylesheet, compiled once by the runtime. -->
+  <style data-webdimens>
+    main { gap: 12sdp; padding: 12sdp; }
+    .train { gap: 10sdp; padding: 10sdp 12sdp; border-radius: 10sdp; }
+    .train + .train { margin-top: 8sdp; }
+  </style>
+</head>
+<body>
+  <main id="screen">
+    <!-- Dimension classes with conditions, like Android's resource qualifiers. -->
+    <header class="hero p:14sdp r:14sdp h:128sdp h@landscape:180sdp h@watch:84sdp gap:4sdp">
+      <!-- ssp follows the user's font scale, sem does not. -->
+      <div class="fs:12ssp"><span>Platform 4</span><span class="fs:12sem" id="clock">21:40</span></div>
+      <h1 class="h:44sdp" id="title">Night trains</h1>
+      <!-- One attribute can hold several declarations. -->
+      <p data-dimen="font-size: 13ssp; font-size@tv: 16ssp">Beds from 39 €</p>
+    </header>
+    <div id="trains"></div>
+  </main>
+  <script>
+    const W = WebDimens;
+    const trains = [
+      ['21:52', 'Vienna', 'via Salzburg'],
+      ['22:15', 'Zagreb', 'via Villach'],
+      ['22:40', 'Rome', 'via Bologna'],
+      ['23:05', 'Hamburg', 'via Würzburg'],
+    ];
+    document.getElementById('trains').innerHTML = trains.map(([time, city, via]) => `
+      <div class="train">
+        <span class="time fs:18ssp">${time}</span>
+        <span><b class="fs:15ssp">${city}</b><br><span class="via fs:12ssp">${via}</span></span>
+        <button type="button" class="px:12sdp r:8sdp fs:13ssp" aria-pressed="false" aria-label="Save the train to ${city}">Save</button>
+      </div>`).join('');
+    document.getElementById('trains').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const saved = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(saved));
+      b.textContent = saved ? 'Saved' : 'Save';
+    });
+
+    // The largest title that fits its box, again on every size change.
+    W.autoResizeText(document.getElementById('title'), { min: 12, max: 64, maxLines: 1 });
+
+    // Physical units: a finger needs about 7 mm, whatever the screen.
+    const touch = () => document.querySelectorAll('button').forEach((b) => { b.style.minHeight = `${W.mm(7)}px`; });
+    touch();
+    W.subscribe(touch);
+
+    // The lab (index.html) passes what a browser cannot simulate: #mode=TELEVISION&font=1.3&strategy=power
+    // For a custom strategy, #custom=<JSON document>&strategy=<its id>.
+    function applyHash() {
+      const q = new URLSearchParams(location.hash.slice(1));
+      W.configure({ uiModeType: q.get('mode') || undefined, fontScale: Number(q.get('font')) || undefined });
+      W.setDeviceClassResolver(q.has('device') ? () => q.get('device') : null);
+      const strategy = q.get('strategy') || 'scaled';
+      const screen = document.getElementById('screen');
+      screen.className = '';
+      screen.removeAttribute('style');
+      if (q.get('custom')) {
+        // A custom strategy publishes --cdp-<id> and --csp-<id>; pointing the tokens at them restyles everything inside.
+        const custom = W.loadScalingStrategies(q.get('custom')).get(q.get('strategy'));
+        screen.style.setProperty('--sdp', `var(${custom.cssVar})`);
+        screen.style.setProperty('--ssp', `var(${custom.cssSpVar})`);
+      } else if (strategy !== 'scaled') {
+        screen.className = `ad-${strategy}`;
+      }
+    }
+    applyHash();
+    addEventListener('hashchange', applyHash);
+  </script>
+</body>
+</html>
