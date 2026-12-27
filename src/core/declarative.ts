@@ -220,7 +220,7 @@ export function compileDimenAttribute(text: string, selector?: string): DimenRul
     let key = declaration.slice(0, i).trim();
     let value = declaration.slice(i + 1).trim();
     const important = /!important$|!$/.test(value);
-    value = value.replace(/!(important)?$/, '').trimEnd();
+    value = value.replace(/!(important)?$/, '').trim();
     if (!value) throw new SyntaxError(`webdimens: empty value in data-dimen declaration "${declaration.trim()}"`);
     if (UNSAFE_VALUE.test(value)) throw new SyntaxError(`webdimens: unsafe characters in data-dimen value "${value}"`);
     const [name, ...conds] = key.split('@');
