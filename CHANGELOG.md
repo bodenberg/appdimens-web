@@ -2,6 +2,7 @@
 
 ## Latest — in production (`main`)
 
+- **Fix (`webdimens/custom`):** formulas and JSON documents nested without end are refused with the normal error (more than 64 levels, or 300 operators in a formula). They threw `RangeError: Maximum call stack size exceeded`.
 - **Fix: the CDN bundles load on older smart TVs.** They failed before running on LG webOS TV 4 and 5 (Chromium 53 and 68) and on
   Samsung Tizen 4 and 5.0 (Chromium 56 and 63): the file had ES2018 syntax and called `flatMap`, `toggleAttribute` and other newer
   built-ins. They are now ES2015 and need only what Chromium 53 has. `scripts/tv-check.mjs` guards it in CI.

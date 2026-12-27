@@ -190,8 +190,13 @@ function evalNode(n: Node, v: (name: string) => number): number {
   }
 }
 
+const MAX_NESTING = 64;
+const MAX_OPERATORS = 300;
+
 class Parser {
   private i = 0;
+  private nesting = 0;
+  private operators = 0;
 
   constructor(private readonly src: string, private readonly allowed: ReadonlySet<string>) {}
 
@@ -203,37 +208,54 @@ class Parser {
     return n;
   }
 
+  /** Bounds the recursion: a formula from remote JSON must not overflow the stack. */
+  private nested(rule: () => Node): Node {
+    if (++this.nesting > MAX_NESTING) {
+      throw this.fail(`nested more than ${MAX_NESTING} levels`);
+    }
+    const n = rule.call(this);
+    this.nesting--;
+    return n;
+  }
+
+  private bin(op: string, a: Node, b: Node): Node {
+    if (++this.operators > MAX_OPERATORS) {
+      throw this.fail(`more than ${MAX_OPERATORS} operators`);
+    }
+    return { k: 'bin', op, a, b };
+  }
+
   private ternary(): Node {
     const c = this.or();
     if (!this.eat('?')) return c;
-    const a = this.ternary();
+    const a = this.nested(this.ternary);
     if (!this.eat(':')) throw this.fail("expected ':'");
-    return { k: 'tern', c, a, b: this.ternary() };
+    return { k: 'tern', c, a, b: this.nested(this.ternary) };
   }
 
   private or(): Node {
     let n = this.and();
-    while (this.eat('||')) n = { k: 'bin', op: '||', a: n, b: this.and() };
+    while (this.eat('||')) n = this.bin('||', n, this.and());
     return n;
   }
 
   private and(): Node {
     let n = this.cmp();
-    while (this.eat('&&')) n = { k: 'bin', op: '&&', a: n, b: this.cmp() };
+    while (this.eat('&&')) n = this.bin('&&', n, this.cmp());
     return n;
   }
 
   private cmp(): Node {
     const n = this.add();
-    for (const op of COMPARISONS) if (this.eat(op)) return { k: 'bin', op, a: n, b: this.add() };
+    for (const op of COMPARISONS) if (this.eat(op)) return this.bin(op, n, this.add());
     return n;
   }
 
   private add(): Node {
     let n = this.mul();
     for (;;) {
-      if (this.eat('+')) n = { k: 'bin', op: '+', a: n, b: this.mul() };
-      else if (this.eat('-')) n = { k: 'bin', op: '-', a: n, b: this.mul() };
+      if (this.eat('+')) n = this.bin('+', n, this.mul());
+      else if (this.eat('-')) n = this.bin('-', n, this.mul());
       else return n;
     }
   }
@@ -241,26 +263,26 @@ class Parser {
   private mul(): Node {
     let n = this.unary();
     for (;;) {
-      if (this.eat('*')) n = { k: 'bin', op: '*', a: n, b: this.unary() };
-      else if (this.eat('/')) n = { k: 'bin', op: '/', a: n, b: this.unary() };
-      else if (this.eat('%')) n = { k: 'bin', op: '%', a: n, b: this.unary() };
+      if (this.eat('*')) n = this.bin('*', n, this.unary());
+      else if (this.eat('/')) n = this.bin('/', n, this.unary());
+      else if (this.eat('%')) n = this.bin('%', n, this.unary());
       else return n;
     }
   }
 
   private unary(): Node {
-    if (this.eat('-')) return { k: 'un', op: '-', a: this.unary() };
-    if (this.eat('+')) return this.unary();
+    if (this.eat('-')) return { k: 'un', op: '-', a: this.nested(this.unary) };
+    if (this.eat('+')) return this.nested(this.unary);
     if (this.peekIs('!') && !this.peekIs('!=')) {
       this.eat('!');
-      return { k: 'un', op: '!', a: this.unary() };
+      return { k: 'un', op: '!', a: this.nested(this.unary) };
     }
     return this.power();
   }
 
   private power(): Node {
     const n = this.primary();
-    return this.eat('^') ? { k: 'bin', op: '^', a: n, b: this.unary() } : n;
+    return this.eat('^') ? this.bin('^', n, this.nested(this.unary)) : n;
   }
 
   private primary(): Node {
@@ -269,7 +291,7 @@ class Parser {
     const c = this.src[this.i]!;
     if (c === '(') {
       this.i++;
-      const n = this.ternary();
+      const n = this.nested(this.ternary);
       if (!this.eat(')')) throw this.fail("expected ')'");
       return n;
     }
@@ -293,7 +315,7 @@ class Parser {
   private call(name: string, start: number): Node {
     const args: Node[] = [];
     if (!this.eat(')')) {
-      do args.push(this.ternary()); while (this.eat(','));
+      do args.push(this.nested(this.ternary)); while (this.eat(','));
       if (!this.eat(')')) throw this.fail("expected ')'");
     }
     const arity = ARITY[name];

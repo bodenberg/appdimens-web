@@ -1,0 +1,50 @@
+name: Release
+
+# Runs when a version tag is pushed (`v3.3.0` or `3.3.0`). Checks the package, publishes it to npm when that version
+# is not there yet, and creates the GitHub release.
+#
+# No token: npm trusts this file. On npmjs.com, package Settings > Trusted publishing > GitHub Actions, with user
+# `bodenberg`, repository `appdimens-web`, workflow `release.yml`, no environment, and "npm publish" allowed.
+# npm drops a new configuration that is not used within two days, so do it just before the release.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*', '[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # Trusted publishing needs npm 11.5.1, which comes with Node 24.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - name: Tag matches package.json version
+        run: |
+          PKG="$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${PKG}"; exit 1
+          fi
+          echo "VERSION=$PKG" >> "$GITHUB_ENV"
+      - run: npm run check
+      - name: Publish to npm
+        run: |
+          NAME="$(node -p "require('./package.json').name")"
+          if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
+            echo "::notice::${NAME}@${VERSION} is already on npm"; exit 0
+          fi
+          npm publish --access public
+      - uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true

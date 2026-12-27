@@ -77,9 +77,8 @@ strategy list, and fails if two strategies would produce the same name.
 
 1. Update `version` in `package.json` and `VERSION` in `src/core/constants.ts` (verify-dist fails if they differ), and
    `CHANGELOG.md`.
-2. `npm run check`, then `npm publish --access public` (`prepublishOnly` runs the check again).
-3. npm may first create a `0.0.0-stage` placeholder for a new package (staged publishing); the real version appears within
-   seconds. If your account requires it, approve the staged release with `npm stage approve <id>` (2FA).
-4. Tag the release: `git tag v<version> && git push --tags`.
+2. Merge to `main` with the CI green, then tag that commit: `git tag v<version> && git push origin v<version>`.
+3. `.github/workflows/release.yml` checks the package, publishes it to npm and creates the GitHub release. npm trusts that
+   workflow, so there is no token; its first lines say what to fill in on npmjs.com.
 
 Next: [Back to the index](./README.md)

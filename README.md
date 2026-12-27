@@ -351,8 +351,7 @@ node scripts/browser-check.mjs   # real Chromium smoke test (Playwright)
 npm, Yarn and pnpm share the npm registry, so one publish serves all three:
 
 ```bash
-npm login
-npm publish --access public      # prepublishOnly runs `npm run check` first
+git tag v<version> && git push origin v<version>   # .github/workflows/release.yml checks and publishes, without a token
 # users: npm i webdimens · yarn add webdimens · pnpm add webdimens
 ```
 
