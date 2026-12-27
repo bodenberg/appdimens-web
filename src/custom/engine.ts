@@ -876,6 +876,18 @@ export function configToSpec(id: string, c: ScalingConfig): ScalingStrategySpec 
   return spec;
 }
 
+const MAX_JSON_DEPTH = 64;
+
+/** Remote JSON nested without end is refused, as on every platform, instead of read. */
+function checkDepth(json: string): void {
+  let depth = 0;
+  for (const token of json.match(/"(?:[^"\\]|\\.)*"|[[{\]}]/g) ?? []) {
+    if (token === '[' || token === '{') {
+      if (++depth > MAX_JSON_DEPTH) throw new SyntaxError(`Invalid JSON: nested more than ${MAX_JSON_DEPTH} levels`);
+    } else if (token === ']' || token === '}') depth--;
+  }
+}
+
 /** Parses a strategies document, a single spec or an array; resolves `extends` with `lookup`. */
 export function parseStrategiesDocument(
   input: string | ScalingStrategiesDocument | ScalingStrategySpec | readonly ScalingStrategySpec[],
@@ -883,6 +895,7 @@ export function parseStrategiesDocument(
 ): { configs: Map<string, ScalingConfig>; defaultId?: string } {
   let root: unknown = input;
   if (typeof input === 'string') {
+    checkDepth(input);
     try {
       root = JSON.parse(input);
     } catch (e) {

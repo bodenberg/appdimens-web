@@ -8,6 +8,7 @@ import {
   resetScalingStrategiesForTest,
   CURVE_VARIABLES,
   ScalingExpression,
+  scalingFormula,
   ScalingStrategy,
   screenSnapshot,
 } from '../src/custom';
@@ -61,5 +62,21 @@ describe('free-form expressions', () => {
     expect(a.resolveScreen(phone).scale(1)).toBe(12);
     expect(loaded.get('b')!.valueDependent).toBe(false);
     expect(() => parseStrategiesDocument('{"id":"x","curve":{"type":"expression","expression":"base"}}', () => undefined)).toThrow(/x\.curve\.expression: .*unknown variable 'base'/);
+  });
+
+  it('refuses deep nesting with a normal error', () => {
+    const value = (src: string) => scalingFormula(src).resolveScreen(phone).scale(16);
+    expect(value('('.repeat(50) + 'base' + ')'.repeat(50))).toBe(16);
+    expect(value('base' + ' + 1'.repeat(200))).toBe(216);
+    const refused = [
+      '('.repeat(20000) + 'base' + ')'.repeat(20000),
+      '-'.repeat(20000) + 'base',
+      'base' + ' + 1'.repeat(20000),
+      '1 ? '.repeat(20000) + 'base',
+      '1 ^ '.repeat(20000) + 'base',
+    ];
+    for (const src of refused) expect(() => ScalingExpression.parse(src)).toThrow(/nested more than|more than 300/);
+    const json = `{"id":"s","notes":${'['.repeat(20000)}${']'.repeat(20000)}}`;
+    expect(() => parseStrategiesDocument(json, () => undefined)).toThrow(SyntaxError);
   });
 });
