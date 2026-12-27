@@ -881,10 +881,17 @@ const MAX_JSON_DEPTH = 64;
 /** Remote JSON nested without end is refused, as on every platform, instead of read. */
 function checkDepth(json: string): void {
   let depth = 0;
-  for (const token of json.match(/"(?:[^"\\]|\\.)*"|[[{\]}]/g) ?? []) {
-    if (token === '[' || token === '{') {
-      if (++depth > MAX_JSON_DEPTH) throw new SyntaxError(`Invalid JSON: nested more than ${MAX_JSON_DEPTH} levels`);
-    } else if (token === ']' || token === '}') depth--;
+  let inString = false;
+  for (let i = 0; i < json.length; i++) {
+    const c = json[i];
+    if (inString) {
+      if (c === '\\') i++;
+      else if (c === '"') inString = false;
+    } else if (c === '"') inString = true;
+    else if (c === '[' || c === '{') {
+      if (++depth > MAX_JSON_DEPTH)
+        throw new SyntaxError(`Invalid JSON: nested more than ${MAX_JSON_DEPTH} levels`);
+    } else if (c === ']' || c === '}') depth--;
   }
 }
 

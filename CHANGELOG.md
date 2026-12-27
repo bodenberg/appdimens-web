@@ -2,6 +2,9 @@
 
 ## Latest — in production (`main`)
 
+- **Security:** very long hostile text can no longer freeze the page: `dimenCss()` and stylesheets with many unclosed `url(`, `data-dimen` values
+  with long runs of spaces, and strategy JSON with an unclosed string took seconds, growing with the square of the size. They are now linear,
+  with the same results. Development tools (Vite, undici, parse5) updated to patched versions; the package itself has no dependencies.
 - **Fix (`webdimens/custom`):** formulas and JSON documents nested without end are refused with the normal error (more than 64 levels, or 300 operators in a formula). They threw `RangeError: Maximum call stack size exceeded`.
 - **Fix: the CDN bundles load on older smart TVs.** They failed before running on LG webOS TV 4 and 5 (Chromium 53 and 68) and on
   Samsung Tizen 4 and 5.0 (Chromium 56 and 63): the file had ES2018 syntax and called `flatMap`, `toggleAttribute` and other newer

@@ -22,7 +22,7 @@ for (const f of ['README.md', 'README.pt-BR.md', 'CHANGELOG.md', 'LLMS.txt']) fi
 
 /** GitHub heading slug. */
 const slug = (h) =>
-  h.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+  h.trim().toLowerCase().split(/<[^>]+>/).join('').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 const anchorsCache = new Map();
 function anchors(file) {
   if (!anchorsCache.has(file)) {

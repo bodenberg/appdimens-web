@@ -184,10 +184,30 @@ const VALUE_LITERAL = new RegExp(String.raw`(^|[\s,(/*])${LITERAL}(?=$|[\s,)/*])
 /** Inside stylesheet text a literal may also follow `:` and precede `;` `!` `}`. */
 const TEXT_LITERAL = new RegExp(String.raw`(^|[\s,(/*:])${LITERAL}(?=$|[\s,)/*;!}])`, 'g');
 /** `url(...)` and quoted strings are never rewritten (file names like `16sdp.png`). */
-const OPAQUE = /(url\([^)]*\)|"[^"]*"|'[^']*')/i;
+const OPAQUE_START = /url\(|["']/gi;
+
+/** Splits text around its opaque parts: even items are plain text, odd items are opaque. Linear on any input. */
+function splitOpaque(text: string): string[] {
+  const parts: string[] = [];
+  const unclosed = new Set<string>();
+  let last = 0;
+  OPAQUE_START.lastIndex = 0;
+  for (let m = OPAQUE_START.exec(text); m; m = OPAQUE_START.exec(text)) {
+    const close = m[0].length === 1 ? m[0] : ')';
+    const end = unclosed.has(close) ? -1 : text.indexOf(close, OPAQUE_START.lastIndex);
+    if (end < 0) {
+      unclosed.add(close);
+      continue;
+    }
+    parts.push(text.slice(last, m.index), text.slice(m.index, end + 1));
+    last = OPAQUE_START.lastIndex = end + 1;
+  }
+  parts.push(text.slice(last));
+  return parts;
+}
 
 function mapLiterals(text: string, pattern: RegExp, map: (literal: string) => string | null): string {
-  const parts = text.split(OPAQUE);
+  const parts = splitOpaque(text);
   for (let i = 0; i < parts.length; i += 2) {
     parts[i] = parts[i]!.replace(pattern, (all, lead: string, lit: string) => {
       const out = map(lit);
