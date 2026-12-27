@@ -166,6 +166,8 @@ inversores × flags em 12 tamanhos de janela. Veja a tabela de fórmulas no [REA
 
 ## Estratégias personalizadas (`webdimens/custom`)
 
+> Módulo novo: a versão do `webdimens` no npm ainda não o tem; ele vem na próxima versão.
+
 Defina sua **própria** lei de escala quando nenhuma das 12 embutidas servir. Você também pode compartilhar uma mesma lei entre apps e plataformas: o mesmo JSON funciona em Android, iOS, Flutter, React Native, KMP, Games e .NET.
 
 O jeito mais simples é escrever a conta em TypeScript comum, numa linha. O editor autocompleta `base`, `sw`, `width`, `tablet`, `pow`, `clamp`…, e erros de digitação viram erros de tipo:
