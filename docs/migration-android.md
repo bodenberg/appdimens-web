@@ -8,7 +8,7 @@ the web.
 
 | Android | Web |
 |---|---|
-| `implementation(platform("…:appdimens-dynamic-bom:3.2.0"))` + modules | `npm install webdimens` (one package; strategies are entry points: `webdimens/power`, …) |
+| `implementation(platform("…:appdimens-dynamic-bom:3.3.0"))` + modules | `npm install webdimens` (one package; strategies are entry points: `webdimens/power`, …) |
 | `AppDimensProvider { … }` (Compose) | `install()` once in the entry point, or `useWebDimens()` / `app.use(WebDimens)` / `provideWebDimens()` |
 | `DimenCache` / `DimenMetrics` | the runtime: `getMetrics()`, `subscribe()`, `setMetrics()` |
 

@@ -1,7 +1,7 @@
 # webdimens — AppDimens Dynamic for the web
 
 Responsive `dp` / `sp` for the web with **the exact math and the same API names as
-[AppDimens Dynamic](https://github.com/bodenberg/appdimens-dynamic) 3.2.0 for Android**:
+[AppDimens Dynamic](https://github.com/bodenberg/appdimens-dynamic) 3.3.0 for Android**:
 `sdp`, `hdp`, `wdp`, `ssp`, `sem`, the `a` / `i` / `ia` / `Px` suffixes, orientation
 inverters, `Rotate` / `Mode` / `Qualifier` / `Screen` facilitators, `scaledDp().screen()`
 builders, 12 scaling strategies, resize and physical units.
@@ -223,8 +223,6 @@ A strategy registers itself on first use (a JS token, a class or `data-dimen` va
 are published from then on. For hand-written `var(--fsdp)` or PostCSS output, list it: `install({ strategies: ['fluid'] })`.
 
 ## Custom strategies (`webdimens/custom`)
-
-> New module: the version of `webdimens` on npm does not have it yet, it comes with the next release.
 
 Define your **own** scaling law when none of the 12 built-ins fits. You can also share one law across apps and platforms: the same JSON works on Android, iOS, Flutter, React Native, KMP, Games and .NET.
 

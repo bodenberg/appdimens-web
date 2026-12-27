@@ -1,7 +1,7 @@
 # webdimens
 
 > AppDimens Dynamic for the web: responsive dp/sp (sdp, hdp, wdp, ssp, sem) with the same math and names as the Android
-> library appdimens-dynamic 3.2.0. Write units instead of px: class="p:16sdp fs@tv:28ssp", data-dimen="padding: 8sdp 16sdp",
+> library appdimens-dynamic 3.3.0. Write units instead of px: class="p:16sdp fs@tv:28ssp", data-dimen="padding: 8sdp 16sdp",
 > `padding: 16sdp` in CSS (PostCSS plugin), dimen('14ssp') in JS. 12 strategies, Android qualifiers (@landscape, @sw600, @tv),
 > modifier classes (ad-a, ad-i, ad-power), resize, physical units, React/Vue/Svelte/Angular bindings.
 

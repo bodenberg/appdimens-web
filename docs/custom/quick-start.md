@@ -4,8 +4,6 @@
 
 ## 1. Install
 
-> New module: the version of `webdimens` on npm does not have it yet, it comes with the next release.
-
 ```bash
 npm i webdimens
 ```

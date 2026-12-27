@@ -1,6 +1,6 @@
 # Changelog
 
-## Latest — in production (`main`)
+## 3.3.0 — not published yet
 
 - **Security:** very long hostile text can no longer freeze the page: `dimenCss()` and stylesheets with many unclosed `url(`, `data-dimen` values
   with long runs of spaces, and strategy JSON with an unclosed string took seconds, growing with the square of the size. They are now linear,

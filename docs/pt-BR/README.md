@@ -1,6 +1,6 @@
 # Documentação do webdimens
 
-O webdimens é o porte para a web do [AppDimens Dynamic](https://github.com/bodenberg/appdimens-dynamic) 3.2.0 para Android:
+O webdimens é o porte para a web do [AppDimens Dynamic](https://github.com/bodenberg/appdimens-dynamic) 3.3.0 para Android:
 `dp` / `sp` responsivos com a mesma matemática e os mesmos nomes (`sdp`, `hdp`, `wdp`, `ssp`, `sem`, `16sdp` em classes e CSS…).
 Estas páginas cobrem todos os recursos, com exemplos executáveis.
 

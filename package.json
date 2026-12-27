@@ -1,6 +1,6 @@
 {
   "name": "webdimens",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "description": "AppDimens Dynamic for the web — responsive dp/sp scaling (sdp, hdp, wdp, ssp…) with the exact Android math, 12 scaling strategies, CSS custom properties and zero-allocation hot paths.",
   "author": "Jean Bodenberg",
   "license": "Apache-2.0",
